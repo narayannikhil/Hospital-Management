@@ -1,9 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent, type ChangeEvent } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+
+/** Hospital name shown on register (heading + hospital field placeholder). */
+const REGISTER_HOSPITAL_NAME = "Pareek Hospital";
+
+/** Edit these strings to change input placeholders (login + register). */
+const PLACEHOLDERS = {
+  login: {
+    email: "you@hospital.com",
+    password: "••••••••",
+  },
+  register: {
+    hospital: REGISTER_HOSPITAL_NAME,
+    email: "you@hospital.com",
+    password: "••••••••",
+  },
+} as const;
 
 export default function LoginPage() {
   const router = useRouter();
@@ -19,7 +35,7 @@ export default function LoginPage() {
   const [registerError, setRegisterError] = useState("");
   const [registerLoading, setRegisterLoading] = useState(false);
 
-  const handleLogin = async (e: React.FormEvent) => {
+  const handleLogin = async (e: FormEvent) => {
     e.preventDefault();
     setError("");
     setLoading(true);
@@ -40,7 +56,7 @@ export default function LoginPage() {
     }
   };
 
-  const handleRegister = async (e: React.FormEvent) => {
+  const handleRegister = async (e: FormEvent) => {
     e.preventDefault();
     setRegisterError("");
     if (!hospitalName.trim() || !registerEmail.trim() || !registerPassword.trim()) {
@@ -92,9 +108,11 @@ export default function LoginPage() {
       {registerMode ? (
         <>
           <h1 className="text-xl sm:text-2xl font-bold text-teal-900 mb-1">
-            Register hospital
+            Register {REGISTER_HOSPITAL_NAME}
           </h1>
-          <p className="text-teal-600 mb-6">Create your hospital account.</p>
+          <p className="text-teal-600 mb-6">
+            Create the admin account for {REGISTER_HOSPITAL_NAME}.
+          </p>
           <form onSubmit={handleRegister} className="card p-6 space-y-5">
             <div>
               <label htmlFor="reg-hospital" className="label">Hospital name</label>
@@ -102,10 +120,12 @@ export default function LoginPage() {
                 id="reg-hospital"
                 type="text"
                 value={hospitalName}
-                onChange={(e) => setHospitalName(e.target.value)}
+                onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                  setHospitalName(e.target.value)
+                }
                 required
                 className="input-field"
-                placeholder="e.g. Pandya Hospital"
+                placeholder={PLACEHOLDERS.register.hospital}
               />
             </div>
             <div>
@@ -114,11 +134,13 @@ export default function LoginPage() {
                 id="reg-email"
                 type="email"
                 value={registerEmail}
-                onChange={(e) => setRegisterEmail(e.target.value)}
+                onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                  setRegisterEmail(e.target.value)
+                }
                 required
                 autoComplete="email"
                 className="input-field"
-                placeholder="you@hospital.com"
+                placeholder={PLACEHOLDERS.register.email}
               />
             </div>
             <div>
@@ -127,11 +149,13 @@ export default function LoginPage() {
                 id="reg-password"
                 type="password"
                 value={registerPassword}
-                onChange={(e) => setRegisterPassword(e.target.value)}
+                onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                  setRegisterPassword(e.target.value)
+                }
                 required
                 autoComplete="new-password"
                 className="input-field"
-                placeholder="••••••••"
+                placeholder={PLACEHOLDERS.register.password}
               />
             </div>
             {registerError && (
@@ -166,11 +190,11 @@ export default function LoginPage() {
                 id="login-email"
                 type="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e: ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
                 required
                 autoComplete="email"
                 className="input-field"
-                placeholder="you@hospital.com"
+                placeholder={PLACEHOLDERS.login.email}
               />
             </div>
             <div>
@@ -179,11 +203,13 @@ export default function LoginPage() {
                 id="login-password"
                 type="password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                  setPassword(e.target.value)
+                }
                 required
                 autoComplete="current-password"
                 className="input-field"
-                placeholder="••••••••"
+                placeholder={PLACEHOLDERS.login.password}
               />
             </div>
             {error && <p className="text-sm text-red-600 font-medium">{error}</p>}
